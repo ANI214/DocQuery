@@ -12,6 +12,7 @@
 - Background processing pipeline with live status polling
 - Chat over one or many documents per workspace
 - Email/password auth plus Google and GitHub OAuth, with email verification
+- FingerprintJS-based device identification for signup and login, with HMAC-hashed visitor IDs
 - Role-based workspace access (owner / editor / viewer)
 - Pluggable embeddings and chat models (Gemini, OpenAI, or Voyage)
 
@@ -48,7 +49,7 @@ npm run dev                # http://localhost:3000
 \* Configure either Gemini or OpenAI for chat. Gemini, Voyage, or OpenAI can provide embeddings.
 
 ## Architecture
-Uploaded files are parsed, chunked, and embedded into pgvector; chat queries retrieve the nearest chunks and cite the matching sentence back to the user. See [docs/architecture.md](docs/architecture.md) for the full diagram.
+Uploaded files are parsed, chunked, and embedded into pgvector; chat queries retrieve the nearest chunks and cite the matching sentence back to the user. Signup and login also generate a browser visitor ID with FingerprintJS, hash it with `AUTH_SECRET`, and record the hashed identifier as a device associated with the user. See [docs/architecture.md](docs/architecture.md) for the full diagram.
 
 ## Testing
 ```bash
