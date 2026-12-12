@@ -7,6 +7,7 @@ import { signupAction } from "@/server/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { getVisitorId } from "@/lib/fingerprint";
 
 export default function SignupPage() {
   const [error, setError] = useState<Record<string, string[]>>({});
@@ -19,6 +20,16 @@ export default function SignupPage() {
     setError({});
 
     const formData = new FormData(e.currentTarget);
+    try {
+      formData.set("visitorId", await getVisitorId());
+    } catch {
+      setLoading(false);
+      setError({
+        fingerprint: ["Unable to identify this device. Please try again."],
+      });
+      return;
+    }
+
     const result = await signupAction(formData);
 
     setLoading(false);
@@ -121,6 +132,11 @@ export default function SignupPage() {
           <Button type="submit" className="w-full" disabled={loading}>
             {loading ? "Creating account…" : "Create account"}
           </Button>
+          {error.fingerprint && (
+            <p className="text-sm text-flag" role="alert">
+              {error.fingerprint[0]}
+            </p>
+          )}
         </form>
         <p className="mt-4 text-center text-sm text-graphite">
           Already have an account?{" "}

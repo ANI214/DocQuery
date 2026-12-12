@@ -6,6 +6,7 @@ import { signIn } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { getVisitorId } from "@/lib/fingerprint";
 
 export default function LoginPage() {
   const [error, setError] = useState("");
@@ -17,9 +18,19 @@ export default function LoginPage() {
     setError("");
 
     const formData = new FormData(e.currentTarget);
+    let visitorId: string;
+    try {
+      visitorId = await getVisitorId();
+    } catch {
+      setLoading(false);
+      setError("Unable to identify this device. Please try again.");
+      return;
+    }
+
     const result = await signIn("credentials", {
       email: formData.get("email"),
       password: formData.get("password"),
+      visitorId,
       redirect: false,
     });
 

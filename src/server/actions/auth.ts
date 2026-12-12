@@ -3,6 +3,7 @@
 import { db } from "@/lib/db";
 import { sendVerificationEmail, sendPasswordResetEmail } from "@/lib/mail";
 import { hashPassword } from "@/lib/password";
+import { recordDevice } from "@/lib/device";
 import {
   signupSchema,
   forgotPasswordSchema,
@@ -15,6 +16,7 @@ export async function signupAction(formData: FormData) {
     name: formData.get("name"),
     email: formData.get("email"),
     password: formData.get("password"),
+    visitorId: formData.get("visitorId"),
   };
 
   const parsed = signupSchema.safeParse(raw);
@@ -32,13 +34,14 @@ export async function signupAction(formData: FormData) {
 
   const passwordHash = await hashPassword(parsed.data.password);
 
-  await db.user.create({
+  const user = await db.user.create({
     data: {
       name: parsed.data.name,
       email: parsed.data.email,
       passwordHash,
     },
   });
+  await recordDevice(user.id, parsed.data.visitorId);
 
   const token = randomBytes(32).toString("hex");
   const expires = new Date(Date.now() + 24 * 60 * 60 * 1000);

@@ -53,6 +53,19 @@ model User {
   memberships    WorkspaceMember[]
   pinned         PinnedDocument[]
   recentlyViewed RecentlyViewed[]
+  devices        Device[]
+}
+
+model Device {
+  id              String   @id @default(cuid())
+  userId          String
+  fingerprintHash String
+  firstSeenAt     DateTime @default(now())
+  lastSeenAt      DateTime @updatedAt
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, fingerprintHash])
+  @@index([fingerprintHash])
 }
 
 model Account {

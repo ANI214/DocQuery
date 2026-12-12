@@ -5,6 +5,7 @@ import { authConfig } from "@/auth.config";
 import { db } from "@/lib/db";
 import { verifyPassword } from "@/lib/password";
 import { loginSchema } from "@/lib/validators";
+import { recordDevice } from "@/lib/device";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
@@ -16,6 +17,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       credentials: {
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
+        visitorId: { label: "Device fingerprint", type: "hidden" },
       },
       async authorize(credentials) {
         const parsed = loginSchema.safeParse(credentials);
@@ -36,6 +38,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (!user.emailVerified) {
           throw new Error("EMAIL_NOT_VERIFIED");
         }
+
+        await recordDevice(user.id, parsed.data.visitorId);
 
         return {
           id: user.id,

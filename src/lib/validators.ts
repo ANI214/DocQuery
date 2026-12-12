@@ -12,11 +12,13 @@ export const signupSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters.").trim(),
   email: emailSchema,
   password: passwordSchema,
+  visitorId: z.string().min(1, "Device identification is required."),
 });
 
 export const loginSchema = z.object({
   email: emailSchema,
   password: z.string().min(1, "Password is required."),
+  visitorId: z.string().min(1, "Device identification is required."),
 });
 
 export const forgotPasswordSchema = z.object({
