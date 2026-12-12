@@ -10,13 +10,16 @@ export async function uploadFile(
   filename: string,
   buffer: Buffer,
 ): Promise<string> {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+    ?.trim()
+    .replace(/\/rest\/v1\/?$/i, "")
+    .replace(/\/+$/, "");
   const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const bucket = process.env.SUPABASE_STORAGE_BUCKET ?? "documents";
 
   if (supabaseUrl && supabaseKey) {
     const supabase = createClient(supabaseUrl, supabaseKey);
-    const storagePath = `${workspaceId}/${documentId}/${filename}`;
+    const storagePath = `${workspaceId}/${documentId}`;
 
     const { error } = await supabase.storage
       .from(bucket)
